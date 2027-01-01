@@ -161,6 +161,29 @@ try {
     check('en dialogs render', htmlEn.includes('Import a backup') && htmlEn.includes('Start import') && htmlEn.includes('Merge into existing data'), '')
   }
 
+  // ---------- 5. regression: the picked todo is gone before the effect can clear it ----------
+  // Found while recording the promo: completing the picked todo made `pickedTodo` undefined for one
+  // render, so `pickedTodo !== null && pickedTodo.id` threw and the whole wall hit the error boundary.
+  {
+    const stale = clientSource.replace('const [picked, setPicked] = useState(null)', "const [picked, setPicked] = useState({ id: 'gone-todo', reason: 'any' })")
+    check('regression transform applied', stale !== clientSource && stale.includes("id: 'gone-todo'"), '')
+    const plugin3 = loadPlugin(stale)
+    serve = rich
+    const { ctx, regs, dicts } = makeCtx()
+    plugin3.apply(ctx)
+    const main = regs.get('main|todo-wall')
+    const inj = main.opts.inject()
+    await ready(inj.store)
+    const tzh = (k) => dicts.todoWall.zh[k] ?? k
+    let html = ''
+    let err = null
+    try {
+      html = ReactDOMServer.renderToString(React.createElement(main.comp, { t: tzh, ...inj }))
+    } catch (e) { err = e }
+    check('stale picked todo does not crash the wall (pickedTodo normalised to null)',
+      !err && html.includes('待办墙 · 成就墙') && !html.includes('class="tw-focus"'), err ? String(err.message) : '')
+  }
+
   console.log(`\n${checks.filter((c) => c.ok).length}/${checks.length} checks passed`)
   process.exit(checks.every((c) => c.ok) ? 0 : 1)
 } finally {

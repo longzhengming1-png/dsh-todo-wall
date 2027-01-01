@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+### Added
+
+- **宣传视频**：`promo/dsh-todo-wall-promo.mp4`（83 秒，1920×1080 · 30 fps · H.264 High + AAC 192k，约 21.9 MB）——真实插件界面录屏（真实 `client.js` / React 19 / DSH 主题 CSS / `WallStore` 与真实接口，演示数据）+ 中文神经网络语音旁白 + 原创程序合成配乐与音效；封面 `promo/poster.jpg`；章节、素材声明与如实说明见 `promo/README.md`。README 顶部新增「宣传视频」，Release v1.0.0 附件同步上传 MP4 与封面。
+- 回归测试：`tests/ui-logic-test.mjs` 新增「推荐项在渲染前已消失时不崩溃」用例（组件测试 20/20）。
+
+### Fixed
+
+- 完成或删除「帮我挑一件」选中的待办后，`todos.find(...)` 返回 `undefined`，`pickedTodo !== null` 仍为真，渲染读取 `.id` 抛错，整面墙进入错误边界（随后「帮我挑一件」、刷新、导入等全部失效）。现将 `pickedTodo` 归一化为 `null`；录制宣传视频时由真实交互暴露。
+
 ### Changed
 
 - README、插件详情页（`docs/DETAIL*.md`）与预览图改为**真实界面截图**：`docs/preview.png`（浅色）、`docs/preview-dark.png`（深色）与 `docs/preview-empty.png`（空墙状态），由插件实际前端 `client.js` 在 Chromium 中配合从安装包提取的 DSH 真实主题 token 与**演示数据**渲染，替换原先手绘的 `preview.svg`。截图不含任何个人待办，也不包含 DSH 侧边栏宿主壳。

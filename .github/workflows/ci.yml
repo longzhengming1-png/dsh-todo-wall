@@ -27,7 +27,7 @@ jobs:
           for f in lib/*.js; do node --check "$f"; done
           for f in tests/*.mjs; do node --check "$f"; done
 
-      - name: Dictionary consistency (zh/en, 251 keys each)
+      - name: Dictionary consistency (zh/en, 250 keys each)
         run: node tests/check-dicts.mjs
 
       - name: Host store, actions, tools and guidance (offline, temp dirs)
@@ -41,7 +41,7 @@ jobs:
           WALL_REACT_BASE: ${{ github.workspace }}/package.json
         run: node tests/ui-logic-test.mjs
 
-      - name: Validate manifest and SVG assets
+      - name: Validate manifest, images and promo assets
         run: |
           node -e "for (const f of ['package.json','locale/zh.json','locale/en.json']) JSON.parse(require('fs').readFileSync(f,'utf8')); console.log('json ok')"
           python3 - <<'PY'
@@ -52,4 +52,13 @@ jobs:
               with open(f, 'rb') as fh:
                   assert fh.read(8) == b'\x89PNG\r\n\x1a\n', f
               print('png ok', f)
+          import os
+          for f in ['promo/dsh-todo-wall-promo.mp4', 'promo/poster.jpg', 'promo/README.md']:
+              assert os.path.getsize(f) > 0, f
+          with open('promo/dsh-todo-wall-promo.mp4', 'rb') as fh:
+              head = fh.read(12)
+          assert head[4:8] == b'ftyp', head
+          with open('promo/poster.jpg', 'rb') as fh:
+              assert fh.read(3) == b'\xff\xd8\xff', 'poster jpeg'
+          print('promo assets ok (mp4 ftyp, poster jpeg, readme)')
           PY

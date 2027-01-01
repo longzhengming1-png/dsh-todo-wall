@@ -2334,7 +2334,9 @@ html[data-platform='darwin'] .tw-content { padding-top: calc(28px + var(--dsh-fr
         return sorted
       }, [todos, filter, sort, search])
 
-      const pickedTodo = picked ? todos.find((todo) => todo.id === picked.id) : null
+      // `find` can return undefined when the picked todo was just completed/deleted; normalise to null
+      // BEFORE rendering, otherwise `pickedTodo !== null` is true and reading `.id` throws.
+      const pickedTodo = picked ? (todos.find((todo) => todo.id === picked.id) || null) : null
 
       useEffect(() => {
         if (picked && !todos.some((todo) => todo.id === picked.id)) setPicked(null)

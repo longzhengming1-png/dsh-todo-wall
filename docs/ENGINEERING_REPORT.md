@@ -280,7 +280,7 @@ flowchart LR
 
 ### 5.10 国际化
 
-- 界面字典 `todoWall` 命名空间，中文（主）与英文各 **251 个键**，键集合与占位符一一对应；其它语言由 DSH 语言回退链落到英文。
+- 界面字典 `todoWall` 命名空间，中文（主）与英文各 **250 个键**，键集合与占位符一一对应；其它语言由 DSH 语言回退链落到英文。
 - 日期/星期/时间格式随语言（中文 `zh-CN`，其它 `en-US`）。
 - 服务端错误使用稳定 `code`，客户端按 `error.<code>` 映射（19 个错误码 + `generic` 兜底），英文界面不会出现中文报错；没有映射时退回服务端原文或 `HTTP <status>`。
 - 插件管理页元数据 `locale/zh.json`、`locale/en.json`：标题、说明、详情文档路径（`docs/DETAIL.zh.md` / `docs/DETAIL.md`，各自只有一张界面截图 `docs/preview.png`）。
@@ -669,9 +669,9 @@ WallPage（t, store, getLang）
 | --- | --- | --- | --- |
 | `tests/test-store.mjs` | 离线单元/集成 | 宿主 `WallStore` + `applyAction` + 工具 + 提示：增删改查、标签/子任务归一化、完成→成就→移回、手动成就、排序、重排、落盘与重读、合并/覆盖导入、损坏文件恢复、每日备份触发、pick、`todo_wall` 11 个 action、guidance 文本 | 通过（21 组输出断言） |
 | `tests/api-e2e.mjs` | 真实 HTTP 端到端 | 针对运行中的插件：校验错误（空标题、404、未知 action、405/415/403/404）、添加/更新（含非法日期与空标题）、pick 只读、完成快照与奖牌、恢复原 id 与字段、手动成就、手动成就拒绝移回、重排、合并导入、无 id 条目、非法导入、未知 mode 回退、落盘一致、无临时文件、清理恢复基线 | **33/33 通过** |
-| `tests/ui-logic-test.mjs` | 组件级离屏渲染（React 19.3.1 + `react-dom/server`） | 三槽位注册、中/英文有数据渲染、空墙、统计/里程碑/7 天图/逾期徽章/标签/子任务快照文本、徽标文案与 `aria-label`、**同一 revision 下 stats 变化被接受（跨午夜）**、**强制打开删除确认与导入弹窗渲染**、合并模式无覆盖勾选、英文弹窗 | **18/18 通过** |
-| `tests/check-dicts.mjs` | 静态一致性 | 中英字典键集合、占位符、所有字面 `tr()`/`t()` 键存在性 | 通过（各 251 键，0 缺失） |
-| 语法/格式 | 静态 | `node --check` 全部 JS；`package.json`、`locale/*.json` JSON 校验；`icon.svg` XML 校验；`docs/preview.png`、`preview-dark.png`、`preview-empty.png` PNG 魔数校验 | 通过 |
+| `tests/ui-logic-test.mjs` | 组件级离屏渲染（React 19.3.1 + `react-dom/server`） | 三槽位注册、中/英文有数据渲染、空墙、统计/里程碑/7 天图/逾期徽章/标签/子任务快照文本、徽标文案与 `aria-label`、**同一 revision 下 stats 变化被接受（跨午夜）**、**强制打开删除确认与导入弹窗渲染**、合并模式无覆盖勾选、英文弹窗、**推荐项在渲染前已消失时不崩溃（`pickedTodo` 归一化为 `null`）** | **20/20 通过** |
+| `tests/check-dicts.mjs` | 静态一致性 | 中英字典键集合、占位符、所有字面 `tr()`/`t()` 键存在性 | 通过（各 250 键，0 缺失） |
+| 语法/格式 | 静态 | `node --check` 全部 JS；`package.json`、`locale/*.json` JSON 校验；`icon.svg` XML 校验；`docs/preview.png`、`preview-dark.png`、`preview-empty.png` PNG 魔数校验；`promo/dsh-todo-wall-promo.mp4` ftyp、`promo/poster.jpg` JPEG 魔数、`promo/README.md` 非空校验 | 通过（CI 同款校验） |
 | 真实环境 | 手工/子代理 | 安装 `application: applied`；`cordis_inspect` 确认三槽位 `active: true`；`Tool.listTools` 含 `todo_wall`；系统提示动态摘要随真实数据更新；重载后再次确认；`toggleSubtask` 并发勾选两个不同子任务均生效、非法子任务 404、清理回基线 | 通过 |
 
 ### 14.2 Agent 工具端到端（子代理 `tool-tester`）
@@ -686,7 +686,8 @@ WallPage（t, store, getLang）
 
 | 级别 | 问题 | 处理 |
 | --- | --- | --- |
-| 阻塞 | 删除确认/导入弹窗调用 `useId` 但未从 React 解构，打开即抛 `ReferenceError` | 已解构；`tests/ui-logic-test.mjs` 增加强制打开两弹窗的回归用例（18/18 通过） |
+| 阻塞 | 删除确认/导入弹窗调用 `useId` 但未从 React 解构，打开即抛 `ReferenceError` | 已解构；`tests/ui-logic-test.mjs` 增加强制打开两弹窗的回归用例（20/20 通过） |
+| 阻塞 | 完成/删除「帮我挑一件」选中的待办后，`pickedTodo = todos.find(...)` 为 `undefined`，`pickedTodo !== null && pickedTodo.id` 抛错，整面墙进入错误边界（随后选单、刷新、导入全部失效） | **录制宣传视频时由真实交互暴露**；`pickedTodo` 归一化为 `null`（`todos.find(...) || null`）；`tests/ui-logic-test.mjs` 新增「推荐项在渲染前已消失」回归用例（修复前 19/20 失败并复现同一错误，修复后 20/20 通过） |
 | 高 | 跨午夜后统计/徽章/日期不刷新（`revision` 未变被忽略） | `accept` 比较 `stats`；分钟级时钟刷新问候/每日一句；回归用例覆盖同 revision stats 变化 |
 | 高 | 拖拽向下拖一格无效、跨置顶组结果与高亮不一致 | 重写落点算法；限制同置顶组；高亮样式改为描边+光圈；`onDragLeave` 清理 |
 | 高 | 子任务/笔记的 Enter 无 IME 合成态守卫 | 增加 `isImeComposing` 守卫并覆盖所有单行输入与快捷提交 |
@@ -708,6 +709,7 @@ WallPage（t, store, getLang）
 - **真实浏览器拖拽、焦点流转、读屏软件**未手工验证（逻辑核对 + 键盘替代路径）。
 - **跨午夜**以真实 store + 伪造时钟 + 客户端 `accept` 单测验证，未让真实页面过夜观察。
 - **未重启 DSH**：通过安装与多次重载生效；重启后的持久化由落盘与离线重读覆盖。
+- **宣传视频**：`promo/dsh-todo-wall-promo.mp4` 的画面是真实插件前端在 Chromium + DSH 主题 CSS 中运行并录屏（真实 `WallStore` 与接口），但**不是 DSH 整窗录屏**，DSH 侧边栏外壳未入镜（片中的侧栏入口标注、聊天气泡与摄影机运动为动效示意）；演示数据为种子脚本生成的虚拟条目；旁白为神经网络 TTS 合成（非真人录音），配乐与音效为程序合成（非采样、非第三方曲库）；制作环境无法试听，仅做了响度（−16.0 LUFS / −1.5 dBTP）、分轨比例、波形与全片解码校验，**发布前建议人耳复听**。详见 `promo/README.md`。
 
 ---
 
@@ -749,7 +751,7 @@ dsh-todo-wall/
 │   ├── routes.js                # /api/todo-wall 路由（195 行）
 │   ├── tools.js                 # todo_wall Agent 工具（321 行）
 │   └── guidance.js              # 系统提示动态摘要（57 行）
-├── client.js                    # 浏览器端：组件、store、样式、双语字典（3,273 行）
+├── client.js                    # 浏览器端：组件、store、样式、双语字典（3,281 行）
 ├── locale/
 │   ├── zh.json                  # 插件管理页元数据（中文）
 │   └── en.json                  # 插件管理页元数据（英文）
@@ -760,12 +762,16 @@ dsh-todo-wall/
 │   ├── preview-dark.png         # 深色主题界面截图（演示数据）
 │   ├── preview-empty.png        # 空墙状态界面截图（演示数据）
 │   └── ENGINEERING_REPORT.md    # 本报告
+├── promo/
+│   ├── dsh-todo-wall-promo.mp4  # 83 秒宣传片（1080p30，真实界面录屏 + 旁白 + 原创配乐）
+│   ├── poster.jpg               # 宣传片封面（开场标题帧）
+│   └── README.md                # 章节、素材来源、校验与限制说明
 ├── tests/
 │   ├── test-store.mjs           # 宿主端离线测试
 │   ├── api-e2e.mjs              # 真实接口端到端
 │   ├── ui-logic-test.mjs        # 组件离屏渲染与逻辑测试
 │   └── check-dicts.mjs          # 字典一致性校验
-├── .github/workflows/ci.yml     # CI：语法 + 字典 + 离线存储测试
+├── .github/workflows/ci.yml     # CI：语法 + 字典 + 离线存储 + 组件渲染 + 资产校验
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
 ├── LICENSE                      # MIT
