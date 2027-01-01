@@ -46,7 +46,10 @@ jobs:
           node -e "for (const f of ['package.json','locale/zh.json','locale/en.json']) JSON.parse(require('fs').readFileSync(f,'utf8')); console.log('json ok')"
           python3 - <<'PY'
           import xml.etree.ElementTree as ET
-          for f in ['icon.svg', 'docs/preview.svg']:
-              ET.parse(f)
-              print('xml ok', f)
+          ET.parse('icon.svg')
+          print('xml ok icon.svg')
+          for f in ['docs/preview.png', 'docs/preview-dark.png']:
+              with open(f, 'rb') as fh:
+                  assert fh.read(8) == b'\x89PNG\r\n\x1a\n', f
+              print('png ok', f)
           PY

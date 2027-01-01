@@ -4,7 +4,7 @@
 
 ## 开发环境
 
-- DeepSeekRuntime `0.4.0-rc.2`（或兼容的 0.4.x 版本）
+- DeepSeek Harness `0.4.0-rc.2`（或兼容的 0.4.x 版本）
 - Node.js ≥ 22（测试脚本也只需要 Node，无需安装任何包）
 - 可选：`react@19.3.1` + `react-dom@19.3.1`（仅 `tests/ui-logic-test.mjs` 的离屏渲染测试需要）
 

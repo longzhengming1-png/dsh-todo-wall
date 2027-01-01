@@ -1,13 +1,15 @@
 # dsh-todo-wall · 待办墙与成就墙
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![DSH](https://img.shields.io/badge/DeepSeekRuntime-0.4.0--rc.2-4d93f8.svg)](https://github.com/longzhengming1-png/dsh-todo-wall)
+[![DeepSeek Harness](https://img.shields.io/badge/DeepSeekRuntime-0.4.0--rc.2-4d93f8.svg)](https://github.com/longzhengming1-png/dsh-todo-wall)
 [![Node](https://img.shields.io/badge/Node.js-%E2%89%A522-3fb950.svg)](package.json)
 [![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](package.json)
 
-> 一个给 DeepSeekRuntime（DSH）用的本地插件：在左侧边栏最上面放一面「待办墙」，把想做的事放上来、把做到的事挂到成就墙上。
+> 一个给 DeepSeek Harness（DSH）用的本地插件：在左侧边栏最上面放一面「待办墙」，把想做的事放上来、把做到的事挂到成就墙上。
 
-![功能示意图：左边待办墙，右边成就墙](docs/preview.svg)
+![待办墙与成就墙界面截图（浅色主题，演示数据）](docs/preview.png)
+
+> 以上是**真实界面截图**（不是手绘示意图）：由插件实际前端 `client.js` 在 Chromium 中配合 DSH 真实主题 token 渲染，内容为演示数据，不含任何个人待办。深色主题截图见文末[界面截图](#界面截图深色主题)。
 
 打开 DSH 后常常不知道干什么？这面墙就是为此做的：
 
@@ -23,7 +25,7 @@
 
 ## 安装
 
-**环境要求**：DeepSeekRuntime `0.4.0-rc.2`（`engines.dsh: ^0.4.0-rc.2`），Node.js ≥ 22。插件零依赖、无构建步骤，不需要 `pnpm install`。
+**环境要求**：DeepSeek Harness `0.4.0-rc.2`（`engines.dsh: ^0.4.0-rc.2`），Node.js ≥ 22。插件零依赖、无构建步骤，不需要 `pnpm install`。
 
 ### 方式一：DSH 插件页安装本地目录（推荐）
 
@@ -156,6 +158,12 @@
 
 安全说明：路由声明 `auth: 'anonymous'`，因为数据是本地个人文件，且 DSH 的连接层对匿名路由仍执行 Host/Origin 来源检查；路由自身还会拒绝跨源 `Origin`、跨站 `Sec-Fetch-Site` 和非 JSON 的 POST。这让本机的 `curl`/脚本可以备份或诊断，而网页只能同源调用。详见工程报告 §11。
 
+## 界面截图（深色主题）
+
+![待办墙与成就墙界面截图（深色主题，演示数据）](docs/preview-dark.png)
+
+> 两张截图都是真实界面渲染（1440 逻辑宽度、2x 像素密度），数据为演示数据；侧边栏入口与徽标属于 DSH 宿主壳，不在这两张页面截图内。
+
 ## 工程报告
 
 **[docs/ENGINEERING_REPORT.md](docs/ENGINEERING_REPORT.md)** 是本项目的完整工程报告，包含：背景与目标、需求对照、系统架构与数据流、逐项功能规格、数据模型与状态机、统计口径与推荐算法、HTTP 与工具接口、客户端与宿主端设计、安全与隐私、可靠性与性能、兼容性与国际化、测试与验证记录、已知限制与后续路线、错误码表与本地验证命令。
@@ -185,10 +193,10 @@ GitHub Actions（`.github/workflows/ci.yml`）会在 push / PR 时跑语法、�
 
 ## 兼容性与验证状态
 
-- **运行环境**：DeepSeekRuntime `0.4.0-rc.2`，Node.js ≥ 22；Windows 上实测，逻辑无平台特定依赖（macOS 顶部安全区与 Toast 位置用宿主变量适配，未做真机视觉验证）。
+- **运行环境**：DeepSeek Harness `0.4.0-rc.2`，Node.js ≥ 22；Windows 上实测，逻辑无平台特定依赖（macOS 顶部安全区与 Toast 位置用宿主变量适配，未做真机视觉验证）。
 - **语言**：中文与英文；其它语言回退英文；日期随语言。
 - **已验证**：安装与多次重载 `application: applied`；三个客户端槽位 `active: true`；`todo_wall` 工具由独立子代理实际走完 16 步全流程并在空墙回归；真实 HTTP 接口 33/33 断言；组件离屏渲染 18/18（中英文、空墙、两个弹窗、跨午夜统计）；中英字典各 251 键一致；`toggleSubtask` 并发与 404 回归。
-- **未验证 / 限制**：真实桌面截图视觉验收（浅/深色观感、窄屏、拖拽手感、真实输入法行为、读屏）尚未进行——请在真机上验收；未重启 DSH（通过安装与重载生效）。详见工程报告 §14.4 与 §15。
+- **未验证 / 限制**：README 的两张截图是插件真实前端在 Chromium + DSH 真实主题 token 下用演示数据渲染的（脚本核对了布局：两墙并排、无横向溢出、无文字截断、浅/深色切换正常），但未经人工肉眼审阅，也未截到带 DSH 侧边栏的完整窗口；窄屏、拖拽手感、真实输入法行为与读屏尚未真机验收。未重启 DSH（通过安装与重载生效）。详见工程报告 §14.4 与 §15。
 
 ## 许可
 

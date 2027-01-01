@@ -4,7 +4,10 @@
 
 ## [Unreleased]
 
-（暂无）
+### Changed
+
+- README、插件详情页（`docs/DETAIL*.md`）与预览图改为**真实界面截图**：`docs/preview.png`（浅色）与 `docs/preview-dark.png`（深色），由插件实际前端 `client.js` 在 Chromium 中配合从安装包提取的 DSH 真实主题 token 与**演示数据**渲染，替换原先手绘的 `preview.svg`。截图不含任何个人待办，也不包含 DSH 侧边栏宿主壳。
+- 更正产品名称：`DeepSeek` + `Runtime`（连写）→ `DeepSeek` + `Harness`（安装目录与可执行文件名为带空格的 `DeepSeekRuntime`，简称 DSH）；README、CONTRIBUTING、工程报告与 GitHub 仓库描述同步更新。
 
 ## [1.0.0] - 2027-01-01
 

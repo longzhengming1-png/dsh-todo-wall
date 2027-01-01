@@ -1,1 +1,1 @@
-![An illustration of the wall: a todo panel on the left and an achievement panel on the right](preview.svg)
+![Screenshot of the todo wall and achievement wall (demo data)](preview.png)

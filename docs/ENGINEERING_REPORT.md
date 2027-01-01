@@ -1,9 +1,9 @@
 # dsh-todo-wall 工程报告
 
-> **项目**：dsh-todo-wall（待办墙 · 成就墙）——DeepSeekRuntime（DSH）本地插件
+> **项目**：dsh-todo-wall（待办墙 · 成就墙）——DeepSeek Harness（DSH）本地插件
 > **版本**：1.0.0 ｜ **报告日期**：2027-01-01 ｜ **许可**：MIT
 > **仓库**：<https://github.com/longzhengming1-png/dsh-todo-wall>
-> **运行基线**：DeepSeekRuntime 0.4.0-rc.2 ｜ Node.js ≥ 22 ｜ 零第三方依赖、零构建步骤
+> **运行基线**：DeepSeek Harness 0.4.0-rc.2 ｜ Node.js ≥ 22 ｜ 零第三方依赖、零构建步骤
 
 ---
 
@@ -31,7 +31,7 @@
 
 ## 1. 摘要
 
-**dsh-todo-wall** 是给 DeepSeekRuntime（DSH）做的本地个人插件。它在 DSH 左侧边栏最上方放一个常驻的「待办墙」入口，点开后是同一面墙上的两个区域：
+**dsh-todo-wall** 是给 DeepSeek Harness（DSH）做的本地个人插件。它在 DSH 左侧边栏最上方放一个常驻的「待办墙」入口，点开后是同一面墙上的两个区域：
 
 - **待办墙**：记录想做的事，每条可以带自己的详细说明，并支持优先级、截止日期、标签、子任务、置顶、拖动/上下移动排序、筛选、搜索、四种排序和「帮我挑一件」。
 - **成就墙**：记录已经做到的事。在待办上点一下左侧圆圈即可完成，该待办会自动挂到成就墙（记录完成日期、说明、标签、子任务快照，并按重要程度配金/银/铜牌）；也可以手动记录任何成就。误点可以撤销或「移回待办」。
@@ -48,7 +48,7 @@
 
 ### 2.1 背景
 
-用户经常在打开 DeepSeekRuntime 后陷入「无所事事、不知道该干什么」的状态。与此同时：
+用户经常在打开 DeepSeek Harness 后陷入「无所事事、不知道该干什么」的状态。与此同时：
 
 - 想做的事散落在脑子里或聊天里，没有一处稳定、低摩擦的落点；
 - 做过的事缺少正反馈，很容易被忽略；
@@ -283,7 +283,7 @@ flowchart LR
 - 界面字典 `todoWall` 命名空间，中文（主）与英文各 **251 个键**，键集合与占位符一一对应；其它语言由 DSH 语言回退链落到英文。
 - 日期/星期/时间格式随语言（中文 `zh-CN`，其它 `en-US`）。
 - 服务端错误使用稳定 `code`，客户端按 `error.<code>` 映射（19 个错误码 + `generic` 兜底），英文界面不会出现中文报错；没有映射时退回服务端原文或 `HTTP <status>`。
-- 插件管理页元数据 `locale/zh.json`、`locale/en.json`：标题、说明、详情文档路径（`docs/DETAIL.zh.md` / `docs/DETAIL.md`，各自只有一张预览图）。
+- 插件管理页元数据 `locale/zh.json`、`locale/en.json`：标题、说明、详情文档路径（`docs/DETAIL.zh.md` / `docs/DETAIL.md`，各自只有一张界面截图 `docs/preview.png`）。
 
 ### 5.11 无障碍与键盘
 
@@ -563,7 +563,7 @@ WallPage（t, store, getLang）
 - 全部样式在 `client.js` 顶部 `CSS` 模板字符串中，经组件内 `<style>` 注入（随组件卸载移除）；类名统一 `tw-` 前缀，避免与宿主冲突。
 - **主题 token**：颜色/圆角/阴影全部取 `--dsw-alias-*`、`--dsw-radius-*`、`--dsw-shadow-*` 等；表面层级用 `bg-base` / `card-fill` / `bg-layer-1` / `bg-layer-2`，文字用 `label-primary/secondary/tertiary`。
 - **可读性变量**（浅色主题加深、深色恢复原色，通过 `body[data-ds-dark-theme]` 覆盖）：`--tw-blue-text`（品牌蓝 72% 混主文字）、`--tw-gold-text`（金 55% 混主文字）、`--tw-warn-text`（警告 42%）、`--tw-error-text`（错误 78%）、`--tw-success-text`（成功 46%）；`--tw-accent-text` 按墙取蓝/金文字版；`--tw-check-ink` 为勾选框内的勾颜色（蓝底白勾、金底深色勾）。
-- **硬编码颜色**仅限装饰：奖牌渐变（金/银/铜）、彩带 7 色、金色强调 `#D99A2B`、预览/图标/插画；所有文字与图标颜色均使用 token 或上述混合变量。
+- **硬编码颜色**仅限装饰：奖牌渐变（金/银/铜）、彩带 7 色、金色强调 `#D99A2B`、图标/插画；所有文字与图标颜色均使用 token 或上述混合变量。
 - **响应式**：`.tw-content` 为容器（`container-type: inline-size`），`@container` 断点 900px（两墙改单列）、720px（统计 2×2、标题缩小）、430px（操作区换行、头部按钮占满）。触控/减少动效/粗指针媒体查询见 §5.11。
 - **动画**：`tw-rise`（卡片入场）、`tw-pop`（聚焦条/表单）、`tw-toast-in`、`tw-modal-in`、`tw-fade`、`tw-spin`、`tw-pulse`、`tw-confetti-fall`；全部在减少动效下关闭。
 - **z-index**：彩带 1250，Toast 1300，模态 1200（遮罩在模态内），均高于宿主页面内容且低于全局极高层（如 9999 的提示层不冲突）。
@@ -622,7 +622,7 @@ WallPage（t, store, getLang）
 | 数据位置 | 仅本机 `$DSH_HOME/todo-wall/`；插件不发起任何外部网络请求（导出下载是浏览器本地 Blob；无遥测/统计/远程日志） |
 | HTTP 访问 | 路由声明 `auth: 'anonymous'`：DSH 连接层对匿名路由仍执行可信 Host/Origin 来源检查；路由自身再校验：`Origin` 存在时必须与 `Host` 同源；`Sec-Fetch-Site` 为跨站时拒绝；POST 必须 `application/json`（跨站简单请求无法满足）；`cache-control: no-store`、`nosniff` |
 | 写入校验 | 所有字符串清洗、长度限制、日期合法性、枚举归一化、标签/子任务去重；非法导入整体拒绝或丢弃无效条目；请求体上限 12 MiB |
-| XSS | 客户端全程 React 文本节点/属性，无 `dangerouslySetInnerHTML`、无 `innerHTML`、无 `eval`；导入内容只经归一化后作为数据渲染；图标/预览为静态 SVG |
+| XSS | 客户端全程 React 文本节点/属性，无 `dangerouslySetInnerHTML`、无 `innerHTML`、无 `eval`；导入内容只经归一化后作为数据渲染；图标为静态 SVG，预览为静态 PNG 截图 |
 | 数据完整性 | 原子写、草稿克隆、串行队列、每日备份、损坏另存、revision 防回退、导出/导入 JSON 校验 |
 | Agent 写入 | 工具说明要求「完成、修改、删除、移回已有条目之前必须先得到用户明确同意；只读的 list/pick/stats 可直接调用」；这是指令约束而非强制拦截（与 DSH 工具生态一致）；UI 的删除/覆盖有二次确认 |
 | 凭据 | 插件不保存任何凭据；不读取 DSH 凭据文件；`config.dataFile` 由用户显式配置 |
@@ -671,7 +671,7 @@ WallPage（t, store, getLang）
 | `tests/api-e2e.mjs` | 真实 HTTP 端到端 | 针对运行中的插件：校验错误（空标题、404、未知 action、405/415/403/404）、添加/更新（含非法日期与空标题）、pick 只读、完成快照与奖牌、恢复原 id 与字段、手动成就、手动成就拒绝移回、重排、合并导入、无 id 条目、非法导入、未知 mode 回退、落盘一致、无临时文件、清理恢复基线 | **33/33 通过** |
 | `tests/ui-logic-test.mjs` | 组件级离屏渲染（React 19.3.1 + `react-dom/server`） | 三槽位注册、中/英文有数据渲染、空墙、统计/里程碑/7 天图/逾期徽章/标签/子任务快照文本、徽标文案与 `aria-label`、**同一 revision 下 stats 变化被接受（跨午夜）**、**强制打开删除确认与导入弹窗渲染**、合并模式无覆盖勾选、英文弹窗 | **18/18 通过** |
 | `tests/check-dicts.mjs` | 静态一致性 | 中英字典键集合、占位符、所有字面 `tr()`/`t()` 键存在性 | 通过（各 251 键，0 缺失） |
-| 语法/格式 | 静态 | `node --check` 全部 JS；`package.json`、`locale/*.json` JSON 校验；`icon.svg`、`docs/preview.svg` XML 校验 | 通过 |
+| 语法/格式 | 静态 | `node --check` 全部 JS；`package.json`、`locale/*.json` JSON 校验；`icon.svg` XML 校验；`docs/preview.png`、`preview-dark.png` PNG 魔数校验 | 通过 |
 | 真实环境 | 手工/子代理 | 安装 `application: applied`；`cordis_inspect` 确认三槽位 `active: true`；`Tool.listTools` 含 `todo_wall`；系统提示动态摘要随真实数据更新；重载后再次确认；`toggleSubtask` 并发勾选两个不同子任务均生效、非法子任务 404、清理回基线 | 通过 |
 
 ### 14.2 Agent 工具端到端（子代理 `tool-tester`）
@@ -703,7 +703,7 @@ WallPage（t, store, getLang）
 
 ### 14.4 未验证项（如实记录）
 
-- **真实桌面/浏览器视觉验收未完成**：CUA 访问 DeepSeekRuntime 窗口的授权超时，未获得截图；浅色/深色实际观感、窄屏布局、卡片/墙边框层次、侧栏徽标与图标协调度、Toast 与标题栏相对位置均未经肉眼确认。
+- **真实桌面窗口的截图与人工视觉验收未完成**：CUA 访问 DeepSeek Harness 窗口的授权两次超时，未能截取带 DSH 侧边栏的完整窗口；README / 详情页的 `docs/preview.png`、`preview-dark.png` 是用插件**真实前端**（`client.js` + 真实 React 19 + 从安装包提取的 DSH 主题 CSS）在 Chromium 中配合**演示数据**渲染出的界面截图，并用脚本核对了布局（两墙并排 570px、无横向溢出、无文字截断、浅/深色背景与文字色切换正常）；但当前环境没有图像识别能力，截图的像素级观感（层次、间距、配色是否顺眼）仍建议人工过目。窄屏布局、卡片/墙边框层次、侧栏徽标与图标协调度、Toast 与标题栏相对位置未经真机确认。
 - **真实输入法行为**未在微软拼音等实际输入法下操作验证（按标准事件属性实现并有守卫）。
 - **真实浏览器拖拽、焦点流转、读屏软件**未手工验证（逻辑核对 + 键盘替代路径）。
 - **跨午夜**以真实 store + 伪造时钟 + 客户端 `accept` 单测验证，未让真实页面过夜观察。
@@ -754,9 +754,10 @@ dsh-todo-wall/
 │   ├── zh.json                  # 插件管理页元数据（中文）
 │   └── en.json                  # 插件管理页元数据（英文）
 ├── docs/
-│   ├── DETAIL.md                # 英文详情（一张预览图）
-│   ├── DETAIL.zh.md             # 中文详情（一张预览图）
-│   ├── preview.svg              # 16:9 功能示意图（无文字纯 SVG）
+│   ├── DETAIL.md                # 英文详情（一张界面截图）
+│   ├── DETAIL.zh.md             # 中文详情（一张界面截图）
+│   ├── preview.png              # 浅色主题界面截图（演示数据，1440 逻辑宽度 @2x）
+│   ├── preview-dark.png         # 深色主题界面截图（演示数据）
 │   └── ENGINEERING_REPORT.md    # 本报告
 ├── tests/
 │   ├── test-store.mjs           # 宿主端离线测试
