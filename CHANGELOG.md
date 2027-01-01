@@ -6,6 +6,7 @@
 
 ### Added
 
+- **DeskBox 同步（可选，默认可用）**：把待办墙单向镜像到开源桌面整理工具 DeskBox（1.6.5+）的原生「待办」格子——通过 DeskBox 官方 Agent 命名管道与 `externalSource` / `externalId` 外部键（不直接改 `todo.json`），同步标题、Markdown 说明、三档优先级、截止日期与子任务；DeskBox 里的完成/取消完成回写为待办墙的完成（→成就墙）/ 移回待办，并支持历史「由待办完成」成就回填、删除同步与多格子选择。新增 `lib/deskbox-sync.js`、HTTP `GET /api/todo-wall/deskbox` 与 `POST /api/todo-wall/deskbox/sync`、页面「同步 DeskBox」按钮、`scripts/deskbox-sync.mjs` 命令行工具、`deskbox.{enabled,widgetId,pipeName,autoSyncSeconds}` 配置，以及 `tests/test-deskbox-sync.mjs`（17 项离线/命名管道/路由测试，CI 同步执行）。DeskBox 每次访问仍按其安全设计在弹窗中由用户点「允许」；15 分钟内同连接同操作可复用授权。
 - **宣传视频**：`promo/dsh-todo-wall-promo.mp4`（83 秒，1920×1080 · 30 fps · H.264 High + AAC 192k，约 21.9 MB）——真实插件界面录屏（真实 `client.js` / React 19 / DSH 主题 CSS / `WallStore` 与真实接口，演示数据）+ 中文神经网络语音旁白 + 原创程序合成配乐与音效；封面 `promo/poster.jpg`；章节、素材声明与如实说明见 `promo/README.md`。README 顶部新增「宣传视频」，Release v1.0.0 附件同步上传 MP4 与封面。
 - 回归测试：`tests/ui-logic-test.mjs` 新增「推荐项在渲染前已消失时不崩溃」用例（组件测试 20/20）。
 

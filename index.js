@@ -16,6 +16,7 @@ import { WallStore, resolveDataFile } from './lib/store.js'
 import { createRoutes } from './lib/routes.js'
 import { createTools } from './lib/tools.js'
 import { buildGuidance } from './lib/guidance.js'
+import { createDeskBoxSync, resolveDeskBoxConfig } from './lib/deskbox-sync.js'
 
 /** Must match package.json's version. */
 export const VERSION = '1.0.0'
@@ -28,13 +29,14 @@ export const DEFAULTS = Object.freeze({
   dataFile: '',
   tools: true,
   guidance: true,
+  deskbox: Object.freeze({ enabled: true, widgetId: '', pipeName: '', autoSyncSeconds: 0 }),
 })
 
 /**
  * Coerce the row's config to the supported keys. Unknown keys are ignored; a
  * typo must not break activation.
  * @param {unknown} raw
- * @returns {{ dataFile: string, tools: boolean, guidance: boolean }}
+ * @returns {{ dataFile: string, tools: boolean, guidance: boolean, deskbox: { enabled: boolean, widgetId: string, pipeName: string, autoSyncSeconds: number } }}
  */
 export function resolveConfig(raw) {
   const c = raw !== null && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}
@@ -42,6 +44,7 @@ export function resolveConfig(raw) {
     dataFile: typeof c.dataFile === 'string' ? c.dataFile.trim() : DEFAULTS.dataFile,
     tools: c.tools !== false,
     guidance: c.guidance !== false,
+    deskbox: resolveDeskBoxConfig(c.deskbox),
   }
 }
 
@@ -54,6 +57,7 @@ export function apply(ctx, config) {
   const resolved = resolveConfig(config)
   const logger = ctx.logger
   const store = new WallStore({ file: resolveDataFile(resolved), logger })
+  const deskbox = createDeskBoxSync({ store, config: resolved.deskbox, logger })
 
   // Kick off the first read immediately; failures surface on the first request
   // instead of taking the plugin down during activation.
@@ -65,10 +69,13 @@ export function apply(ctx, config) {
   // Browser API.
   ctx.inject(['webServer'], (webCtx) => {
     webCtx.effect(() => {
-      const routes = createRoutes({ store, version: VERSION, logger: webCtx.logger ?? logger })
+      const routes = createRoutes({ store, version: VERSION, logger: webCtx.logger ?? logger, deskbox })
       const disposers = routes.map((route) => webCtx.webServer.register(route))
+      const stopDeskBoxAuto = deskbox.startAutoSync()
       ;(webCtx.logger ?? logger)?.info?.(`todo-wall: 已注册 ${disposers.length} 条路由（/api/todo-wall）`)
       return () => {
+        try { stopDeskBoxAuto?.() } catch { /* unloading must not throw */ }
+        try { deskbox.dispose() } catch { /* unloading must not throw */ }
         for (const dispose of disposers) {
           try { dispose?.() } catch { /* unloading must not throw */ }
         }

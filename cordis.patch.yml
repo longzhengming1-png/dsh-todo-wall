@@ -16,3 +16,15 @@
         # Add a short, always-current note (pending count + top items) to the
         # Agent's system prompt so it knows what is on your wall.
         guidance: true
+        # Mirror the wall into DeskBox's native Todo widget (one-way DSH → DeskBox)
+        # and write DeskBox completion changes back to the wall. Requires DeskBox
+        # 1.6.5+ running; every DeskBox operation is approved in a DeskBox dialog.
+        deskbox:
+          enabled: true
+          # Blank = use DeskBox's only enabled todo list. Set an id if you have several.
+          widgetId: ''
+          # Blank = auto-discover the per-user DeskBox Agent pipe.
+          pipeName: ''
+          # 0 = manual only (the "同步 DeskBox" button / API / CLI).
+          # e.g. 60 = try every minute; DeskBox still asks for approval every 15 minutes.
+          autoSyncSeconds: 0

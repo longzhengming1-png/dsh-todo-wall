@@ -92,7 +92,7 @@
 - 四个统计块：**待办中**（逾期/今天到期提示）、**今日完成**（本周数）、**连续达成**（最长记录）、**成就总数**（距下一枚徽章还差多少）。
   - 连续天数以「至少完成 1 项成就的日期」为准（手动与待办完成都算，按成就日期）；今天还没完成时从昨天往前数，不会因为早上还没开始就显示断掉。
   - 页面开着跨过午夜：下一次同步会采用新一天的统计（即使数据 `revision` 未变，客户端也比较 `stats`），日期、逾期/今天到期、7 天图、「本月」筛选与连续天数都会更新，不需要写操作或刷新。
-- 操作：导入、导出备份、刷新；同步状态指示（同步中 / 已自动保存 / 同步失败自动重试）；搜索框。
+- 操作：导入、导出备份、刷新、**同步 DeskBox**（见下文，按配置显示）；同步状态指示（同步中 / 已自动保存 / 同步失败自动重试）；搜索框。
 - 页面最外层有错误边界：渲染出错时显示恢复卡片与「重新加载」，不会整页空白。
 
 ### 数据与备份
@@ -104,6 +104,31 @@
 - 每 6 秒静默同步一次；窗口重新获得焦点或从后台回来也会立刻同步。同步失败时工具栏显示「同步失败，稍后会自动重试」，恢复后自动消失。
 - **导出**：整面墙下载为 `todo-wall-backup-YYYYMMDD.json`（`format: "dsh-todo-wall"`、`version: 1`、`exportedAt`、`todos`、`achievements`）。
 - **导入**：选择 `.json` 文件或粘贴 JSON；可选「合并」（保留现有内容，只加入 id 不冲突的条目；无 id 条目分配新 id）或「覆盖」（红色警示 + 必须勾选确认才能提交）。完成提示会报告新增与跳过数量；客户端先校验至少有一条带标题的待办或成就，服务端再统一归一化。
+
+### 同步到 DeskBox 桌面待办
+
+把待办墙接到开源桌面整理工具 [DeskBox](https://github.com/Tianyu199509/DeskBox) 的原生「待办」格子（需 DeskBox 1.6.5+ 且已启用一个待办格子）：
+
+- **单向镜像（待办墙 → DeskBox）**：墙上的待办创建/更新为 DeskBox 原生待办，使用稳定外部键 `externalSource: dsh-todo-wall` + `externalId: <待办 id>`；同步标题、Markdown 说明、优先级（高/普通/不急 → 高/中/普通）、截止日期、子任务（→ steps）。DeskBox 里不是本插件创建的本地待办不会被修改或删除；墙上删除的待办会删掉对应的镜像。
+- **完成状态回写（DeskBox → 待办墙）**：在 DeskBox 勾选完成镜像待办，会调用待办墙的「完成」，自动挂上成就墙（金/银/铜牌按原优先级）。在成就墙「移回待办」会把 DeskBox 对应项重新取消勾选；反过来在待办墙直接完成会镜像为 DeskBox 已完成，之后在 DeskBox 取消勾选会把成就移回待办。首次同步会把历史「由待办完成」的成就回填为 DeskBox 的已完成任务；删除这类成就也会移除对应的 DeskBox 已完成项。
+- **不做的部分**：置顶、标签在 DeskBox 原生待办里没有对应字段；首次创建时按墙上顺序（置顶在前）插入，之后墙上重新排序/置顶不会回写 DeskBox 顺序。DeskBox 里对镜像待办的标题、备注、优先级、步骤等编辑不回写待办墙（下次同步以墙为准）。手动成就与 DeskBox 本地待办不同步；DeskBox 的重复、提醒、颜色、附件也不同步。DeskBox 里手动删除镜像待办不会被当作删除墙上待办；无法自动恢复时会在同步结果的 `warnings` 中提示。
+- **入口**：待办墙顶部「同步 DeskBox」按钮（`deskbox.enabled` 默认开启）、本机 `POST /api/todo-wall/deskbox/sync`，或 `node scripts/deskbox-sync.mjs --url <DSH Web 地址>`。
+- **审批**：同步通过 DeskBox 官方 Agent 命名管道（`\\.\pipe\DeskBox_Agent_Ipc_*`）读写原生待办，**不直接编辑 `todo.json`**。DeskBox 会弹出「允许访问待办或随记？」窗口，60 秒不点自动拒绝；点「允许」后同一连接、同一操作、同一格子可复用 15 分钟（`session: true`）。第一次通常要点两次（读取清单、添加任务），发生完成回写时要再点一次「修改任务」；15 分钟后再次同步会重新询问。插件会保持这一条 DeskBox 连接以复用授权窗口。
+- **状态**：`deskbox-sync.json` 与 `data.json` 同目录，只保存完成态确认标记与最近一次结果，不复制待办内容；损坏时回退为空状态。同步失败的错误码是 `deskbox_*`，页面 toast 会给出下一步提示（如确认 DeskBox 在运行、重试并点允许、为多个格子配置 `widgetId`）。
+
+| 待办墙 | DeskBox 原生待办 | 备注 |
+| --- | --- | --- |
+| `title` | `text` | 单行 |
+| `notes` | `notes` | Markdown 文本 |
+| `priority` 高 / 普通 / 不急 | `priority` high / medium / normal | 三档一一对应 |
+| `dueAt` | `dueIso` | 只同步日期；无具体时刻 |
+| `subtasks[].text / done` | `steps[].text / completed` | DeskBox 保留自己的步骤 id |
+| `completed`（完成 / 移回待办） | `completed` | 双向切换并映射成就墙 |
+| `pinned`、`tags` | — | 不同步（置顶只影响首次创建顺序） |
+| — | 重复、提醒、颜色、附件 | 不同步 |
+| `externalSource = dsh-todo-wall`，`externalId = 待办 id` | `externalSource` / `externalId` | 稳定对应，不按标题匹配 |
+
+> `deskbox.autoSyncSeconds` 默认 `0`（只手动）。设为 `60` 等值会定时尝试；但 DeskBox 审批仍然生效，无人点「允许」时该次同步会失败并记录错误，因此不建议无人值守开启。
 
 ### 与 DSH 助手协作：`todo_wall` 工具
 
@@ -154,6 +179,11 @@
     dataFile: ''      # 留空 = $DSH_HOME/todo-wall/data.json；也可以填绝对路径
     tools: true       # 是否注册 todo_wall 助手工具
     guidance: true    # 是否在系统提示里加入墙上的动态摘要（每轮多一小段文本，介意可关）
+    deskbox:            # 同步到 DeskBox 原生「待办」格子（见「同步到 DeskBox 桌面待办」）
+      enabled: true     # 是否显示「同步 DeskBox」按钮并开放同步接口；false 可完全关闭
+      widgetId: ''      # 留空 = 自动使用唯一启用的 DeskBox 待办格子；有多个格子时填其 ID
+      pipeName: ''      # 留空 = 自动发现 DeskBox Agent 命名管道
+      autoSyncSeconds: 0 # 0 = 仅手动；>0 定时尝试（仍需在 DeskBox 点允许）
 ```
 
 ## HTTP 接口（本机）
@@ -162,6 +192,8 @@
 
 - `GET /api/todo-wall/state` → `{ ok: true, data: snapshot }`（含 `todos`、`achievements`、`stats`、`revision`、`dataFile`、`notice`）。
 - `GET /api/todo-wall/health` → `{ ok: true, version, dataFile, counts }`。
+- `GET /api/todo-wall/deskbox` → `{ ok: true, result: { enabled, autoSyncSeconds, busy, widgetId, lastSyncAt, lastTrigger, lastResult, lastError } }`；只读内存状态，不触发 DeskBox 审批。
+- `POST /api/todo-wall/deskbox/sync` → 执行一次 DeskBox 同步（只接受同源 POST）。成功 `{ ok: true, result: summary, data: snapshot }`，`summary` 含 `at`、`created`、`updated`、`completed`、`restored`、`removed`、`unchanged`、`warnings`；失败为 `{ ok: false, error: { code: 'deskbox_*', message } }`（如 `deskbox_denied`、`deskbox_offline`、`deskbox_conflict`）。会触发 DeskBox 的审批弹窗。
 - `POST /api/todo-wall/action`（`content-type: application/json`）→ `{ action, ...payload }`，返回 `{ ok: true, result, data }`。动作：`addTodo` / `updateTodo` / `deleteTodo` / `toggleSubtask` / `completeTodo` / `restoreAchievement` / `addAchievement` / `updateAchievement` / `deleteAchievement` / `reorderTodos` / `importData`；`pick` 由路由直接处理，不写盘。
 
 安全说明：路由声明 `auth: 'anonymous'`，因为数据是本地个人文件，且 DSH 的连接层对匿名路由仍执行 Host/Origin 来源检查；路由自身还会拒绝跨源 `Origin`、跨站 `Sec-Fetch-Site` 和非 JSON 的 POST。这让本机的 `curl`/脚本可以备份或诊断，而网页只能同源调用。详见工程报告 §11。
@@ -190,11 +222,17 @@
 # 语法
 node --check index.js client.js lib/*.js tests/*.mjs
 
-# 字典一致性（中/英各 250 键，所有字面使用的键都存在）
+# 字典一致性（中/英各 273 键，所有字面使用的键都存在）
 node tests/check-dicts.mjs
 
 # 宿主端离线测试（临时目录；不碰真实数据）
 node tests/test-store.mjs
+
+# DeskBox 同步：真实 WallStore + 仿真 DeskBox，含命名管道协议（离线，临时目录/管道）
+node tests/test-deskbox-sync.mjs
+
+# 可选：对运行中的 DSH 真正同步一次到 DeskBox（会弹出审批；先备份数据）
+node scripts/deskbox-sync.mjs --url http://127.0.0.1:<DSH Web 端口>
 
 # 组件离屏渲染与逻辑测试（需要 react@19 + react-dom；把 WALL_REACT_BASE 指向装有它们的 package.json）
 WALL_REACT_BASE="<path-to>/package.json" node tests/ui-logic-test.mjs
@@ -209,8 +247,8 @@ GitHub Actions（`.github/workflows/ci.yml`）会在 push / PR 时跑语法、�
 
 - **运行环境**：DeepSeek Harness `0.4.0-rc.2`，Node.js ≥ 22；Windows 上实测，逻辑无平台特定依赖（macOS 顶部安全区与 Toast 位置用宿主变量适配，未做真机视觉验证）。
 - **语言**：中文与英文；其它语言回退英文；日期随语言。
-- **已验证**：安装与多次重载 `application: applied`；三个客户端槽位 `active: true`；`todo_wall` 工具由独立子代理实际走完 16 步全流程并在空墙回归；真实 HTTP 接口 33/33 断言；组件离屏渲染 20/20（中英文、空墙、两个弹窗、跨午夜统计、推荐项消失回归）；中英字典各 250 键一致；`toggleSubtask` 并发与 404 回归；宣传视频成片 ffmpeg 全片解码零错误、−16.0 LUFS / −1.5 dBTP，并抽帧读图复核（限制见 `promo/README.md`）。
-- **未验证 / 限制**：README 的三张截图（浅色、深色、空墙）是插件真实前端在 Chromium + DSH 真实主题 token 下用演示数据渲染的，已用脚本核对布局（两墙并排、无横向溢出、无文字截断、浅/深色切换正常）并逐张读图检查，另检查了成就表单与导入弹窗的调试截图；但未截到带 DSH 侧边栏的完整窗口（宣传视频同理，未录到 DSH 整窗）；窄屏、拖拽手感、真实输入法行为与读屏尚未真机验收。未重启 DSH（通过安装与重载生效）。详见工程报告 §14.4 与 §15。
+- **已验证**：安装与多次重载 `application: applied`；三个客户端槽位 `active: true`；`todo_wall` 工具由独立子代理实际走完 16 步全流程并在空墙回归；真实 HTTP 接口 33/33 断言；组件离屏渲染 20/20（中英文、空墙、两个弹窗、跨午夜统计、推荐项消失回归）；中英字典各 273 键一致；`toggleSubtask` 并发与 404 回归；宣传视频成片 ffmpeg 全片解码零错误、−16.0 LUFS / −1.5 dBTP，并抽帧读图复核（限制见 `promo/README.md`）。DeskBox 同步：`tests/test-deskbox-sync.mjs` 17/17（真实 `WallStore` + 仿真 DeskBox + 真实命名管道协议 + 路由）；对真实 DeskBox 1.6.5 完成首次同步，新增 21 项（19 条待办 + 2 项由待办完成的成就），待办墙数据与原有本地示例待办均未被破坏；宿主动态重载后 `GET /api/todo-wall/deskbox` 返回 200。
+- **未验证 / 限制**：README 的三张截图（浅色、深色、空墙）是插件真实前端在 Chromium + DSH 真实主题 token 下用演示数据渲染的，已用脚本核对布局（两墙并排、无横向溢出、无文字截断、浅/深色切换正常）并逐张读图检查，另检查了成就表单与导入弹窗的调试截图；但未截到带 DSH 侧边栏的完整窗口（宣传视频同理，未录到 DSH 整窗）；窄屏、拖拽手感、真实输入法行为与读屏尚未真机验收。未重启 DSH（通过安装与重载生效）。详见工程报告 §14.4 与 §15。DeskBox 的勾选完成回写、取消完成、删除、多格子、审批拒绝等路径由 17 项离线/命名管道/路由测试覆盖；为避免改动真实待办与成就，未对真实 DeskBox 数据执行这些写操作；页面「同步 DeskBox」按钮未做真实点击录屏验收（其 SSR/交互逻辑在组件测试与独立 mock 中通过）。
 
 ## 许可
 

@@ -27,11 +27,14 @@ jobs:
           for f in lib/*.js; do node --check "$f"; done
           for f in tests/*.mjs; do node --check "$f"; done
 
-      - name: Dictionary consistency (zh/en, 250 keys each)
+      - name: Dictionary consistency (zh/en, 273 keys each)
         run: node tests/check-dicts.mjs
 
       - name: Host store, actions, tools and guidance (offline, temp dirs)
         run: node tests/test-store.mjs
+
+      - name: DeskBox sync engine, service and named pipe (offline fake + temp pipe)
+        run: node tests/test-deskbox-sync.mjs
 
       - name: Install React for component tests (not saved to package.json)
         run: npm install --no-save --no-package-lock react@19.3.1 react-dom@19.3.1

@@ -48,6 +48,19 @@ window.__ModuleLoader__.load({
       'action.importTitle': '从 JSON 备份恢复或合并',
       'action.refresh': '刷新',
       'action.refreshTitle': '立刻读取最新数据',
+      'deskbox.sync': '同步 DeskBox',
+      'deskbox.syncing': '同步中…',
+      'deskbox.syncTitle': '把待办单向镜像到 DeskBox 桌面的「待办」格子；在 DeskBox 里勾选完成会回写到成就墙',
+      'deskbox.waiting': '正在同步到 DeskBox，如弹出「允许访问待办？」请点「允许」',
+      'deskbox.synced': 'DeskBox 同步完成：{summary}',
+      'deskbox.summary.created': '新增 {n} 项',
+      'deskbox.summary.updated': '更新 {n} 项',
+      'deskbox.summary.completed': '回写完成 {n} 项',
+      'deskbox.summary.restored': '移回待办 {n} 项',
+      'deskbox.summary.removed': '移除 {n} 项',
+      'deskbox.summary.nothing': '两边已经一致',
+      'deskbox.summary.warnings': '，另有 {n} 条提示',
+      'deskbox.summary.separator': '、',
       'stats.pending': '待办中',
       'stats.pendingHintOverdue': '{n} 件已逾期',
       'stats.pendingHintDueToday': '{n} 件今天到期',
@@ -259,6 +272,16 @@ window.__ModuleLoader__.load({
       'error.method_not_allowed': '请求方式不被允许',
       'error.unknown_action': '没有这个操作',
       'error.internal': '插件内部出了点问题，请再试一次',
+      'error.deskbox_disabled': 'DeskBox 同步已在插件配置中关闭（deskbox.enabled: false）',
+      'error.deskbox_offline': '连不上 DeskBox，请确认 DeskBox 正在运行后再试',
+      'error.deskbox_denied': 'DeskBox 没有获得访问待办的权限，请重试并在 DeskBox 弹窗里点「允许」',
+      'error.deskbox_busy': 'DeskBox 正在同步中，请稍等几秒再试',
+      'error.deskbox_multiple_lists': 'DeskBox 里有多个待办格子，请在配置里填写要同步的格子 ID',
+      'error.deskbox_no_list': 'DeskBox 桌面上没有找到「待办」格子，请先放一个「待办」格子后再试',
+      'error.deskbox_conflict': '同步时发现两边都改过同一项，请再同步一次；仍不行请在 DeskBox 里检查后再试',
+      'error.deskbox_timeout': '等待 DeskBox 回应超时了，请重试并在 DeskBox 弹窗里点「允许」',
+      'error.deskbox_unavailable': 'DeskBox 同步暂时不可用，请确认 DeskBox 已安装并正在运行，或稍后再试',
+      'error.deskbox_error': 'DeskBox 同步出错了，请稍后再试；若一直失败可以重启 DeskBox',
       'import.title': '导入备份',
       'import.body': '选择之前导出的 JSON 备份，或者把内容粘贴到下面。',
       'import.file': '选择文件',
@@ -301,6 +324,19 @@ window.__ModuleLoader__.load({
       'action.importTitle': 'Restore or merge from a JSON backup',
       'action.refresh': 'Refresh',
       'action.refreshTitle': 'Read the latest data now',
+      'deskbox.sync': 'Sync DeskBox',
+      'deskbox.syncing': 'Syncing…',
+      'deskbox.syncTitle': 'Mirror todos one-way into the “To-dos” tile on your DeskBox desktop; ticking a todo off in DeskBox writes the completion back to the achievement wall',
+      'deskbox.waiting': 'Syncing to DeskBox — if it asks “Allow access to todos?”, choose “Allow”',
+      'deskbox.synced': 'DeskBox synced: {summary}',
+      'deskbox.summary.created': 'added {n}',
+      'deskbox.summary.updated': 'updated {n}',
+      'deskbox.summary.completed': 'completed {n}',
+      'deskbox.summary.restored': 'restored {n}',
+      'deskbox.summary.removed': 'removed {n}',
+      'deskbox.summary.nothing': 'both sides already match',
+      'deskbox.summary.warnings': ', {n} warning(s)',
+      'deskbox.summary.separator': ', ',
       'stats.pending': 'To do',
       'stats.pendingHintOverdue': '{n} overdue',
       'stats.pendingHintDueToday': '{n} due today',
@@ -512,6 +548,16 @@ window.__ModuleLoader__.load({
       'error.method_not_allowed': 'That method is not allowed',
       'error.unknown_action': 'Unknown action',
       'error.internal': 'The plugin hit an internal error — please try again',
+      'error.deskbox_disabled': 'DeskBox sync is disabled in the plugin configuration (deskbox.enabled: false)',
+      'error.deskbox_offline': 'Could not reach DeskBox — make sure DeskBox is running, then try again',
+      'error.deskbox_denied': 'DeskBox was not allowed to access your todos — try again and click “Allow” in the DeskBox prompt',
+      'error.deskbox_busy': 'DeskBox is already syncing — wait a few seconds and try again',
+      'error.deskbox_multiple_lists': 'DeskBox has more than one todo tile — set the tile ID to sync in the configuration',
+      'error.deskbox_no_list': 'No “To-dos” tile was found on DeskBox — add one on the DeskBox desktop and try again',
+      'error.deskbox_conflict': 'The same item changed on both sides — sync again; if it still fails, check it in DeskBox and retry',
+      'error.deskbox_timeout': 'DeskBox took too long to respond — try again and click “Allow” in the DeskBox prompt',
+      'error.deskbox_unavailable': 'DeskBox sync is unavailable right now — make sure DeskBox is installed and running, or try again later',
+      'error.deskbox_error': 'DeskBox sync failed — try again later; if it keeps failing, restart DeskBox',
       'import.title': 'Import a backup',
       'import.body': 'Choose a JSON backup exported earlier, or paste its contents below.',
       'import.file': 'Choose file',
@@ -827,6 +873,12 @@ window.__ModuleLoader__.load({
     const IconDownload = ({ size = 16 }) => h(Svg, { size }, h('path', { d: 'M12 4v11M7 10.5l5 5 5-5M5 20h14' }))
     const IconUpload = ({ size = 16 }) => h(Svg, { size }, h('path', { d: 'M12 15.5V4.5M7 9l5-5 5 5M5 20h14' }))
     const IconRefresh = ({ size = 16, ...rest }) => h(Svg, { size, ...rest }, h('path', { d: 'M20 11.5a8 8 0 1 0-2.3 6' }), h('path', { d: 'M20 5v6.5h-6.5' }))
+    // Monitor with a checklist: the DeskBox desktop tile this wall mirrors to.
+    const IconDeskbox = ({ size = 16, ...rest }) => h(Svg, { size, ...rest },
+      h('rect', { x: 3, y: 4.5, width: 18, height: 12.2, rx: 2.2 }),
+      h('path', { d: 'M12 16.7v3.5M9 20.2h6' }),
+      h('path', { d: 'M7.4 8.5h7.2M7.4 12h4.2' }),
+      h('path', { d: 'M14.3 11.5l1.5 1.5 2.2-2.5' }))
     const IconSparkles = ({ size = 16 }) => h(Svg, { size }, h('path', { d: 'M11 3.5l1.7 4.6 4.6 1.7-4.6 1.7L11 16.1l-1.7-4.6L4.7 9.8l4.6-1.7L11 3.5z' }), h('path', { d: 'M18.5 14.5l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8.8-2.1z' }))
     const IconGrip = ({ size = 16 }) => h(Svg, { size, stroke: 0 }, [[9, 6], [15, 6], [9, 12], [15, 12], [9, 18], [15, 18]].map(([cx, cy]) => h('circle', { key: `${cx}-${cy}`, cx, cy, r: 1.5, fill: 'currentColor' })))
     const IconCalendar = ({ size = 16 }) => h(Svg, { size }, h('rect', { x: 3.5, y: 5, width: 17, height: 15.5, rx: 3.2 }), h('path', { d: 'M8 3v4M16 3v4M3.5 10h17' }))
@@ -2877,6 +2929,32 @@ html[data-platform='darwin'] .tw-content { padding-top: calc(28px + var(--dsh-fr
       const [confirm, setConfirm] = useState(null)
       const [importOpen, setImportOpen] = useState(false)
 
+      // DeskBox sync is optional: the action only appears after the server confirms
+      // it is enabled. Hidden on SSR / first paint and whenever the probe fails.
+      const [deskboxEnabled, setDeskboxEnabled] = useState(false)
+      const [syncing, setSyncing] = useState(false)
+      const syncingRef = useRef(false)
+      const aliveRef = useRef(true)
+      useEffect(() => {
+        aliveRef.current = true
+        return () => { aliveRef.current = false }
+      }, [])
+      useEffect(() => {
+        let cancelled = false
+        const probe = async () => {
+          try {
+            const body = await requestJson('deskbox', { method: 'GET' })
+            if (cancelled) return
+            const info = body && body.result
+            setDeskboxEnabled(Boolean(info && info.enabled === true))
+          } catch {
+            if (!cancelled) setDeskboxEnabled(false)
+          }
+        }
+        void probe()
+        return () => { cancelled = true }
+      }, [])
+
       const errorText = (res) => {
         const code = res && res.code
         if (code) {
@@ -3079,6 +3157,42 @@ html[data-platform='darwin'] .tw-content { padding-top: calc(28px + var(--dsh-fr
             notify(tr('toast.errorPrefix', { msg: (error && error.message) || String(error) }), 'error')
           }
         },
+        async syncDeskbox() {
+          if (syncingRef.current) return
+          syncingRef.current = true
+          setSyncing(true)
+          try {
+            notify(tr('deskbox.waiting'), 'info')
+            const body = await requestJson('deskbox/sync', { method: 'POST' })
+            const result = (body && body.result) || {}
+            await store.load({ silent: true })
+            const created = Number(result.created) || 0
+            const updated = Number(result.updated) || 0
+            const completed = Number(result.completed) || 0
+            const restored = Number(result.restored) || 0
+            const removed = Number(result.removed) || 0
+            if (completed > 0 || restored > 0) revealAchievement()
+            if (completed > 0) celebrate()
+            const parts = []
+            if (created > 0) parts.push(tr('deskbox.summary.created', { n: created }))
+            if (updated > 0) parts.push(tr('deskbox.summary.updated', { n: updated }))
+            if (completed > 0) parts.push(tr('deskbox.summary.completed', { n: completed }))
+            if (restored > 0) parts.push(tr('deskbox.summary.restored', { n: restored }))
+            if (removed > 0) parts.push(tr('deskbox.summary.removed', { n: removed }))
+            let summary = parts.length > 0 ? parts.join(tr('deskbox.summary.separator')) : tr('deskbox.summary.nothing')
+            const warnings = Array.isArray(result.warnings) ? result.warnings.length : 0
+            if (warnings > 0) summary += tr('deskbox.summary.warnings', { n: warnings })
+            if (!aliveRef.current) return
+            notify(tr('deskbox.synced', { summary }), 'success')
+          } catch (e) {
+            if (!aliveRef.current) return
+            const msg = errorText({ code: e && e.code, error: e && e.message })
+            notify(tr('toast.errorPrefix', { msg }), 'error')
+          } finally {
+            syncingRef.current = false
+            if (aliveRef.current) setSyncing(false)
+          }
+        },
       }
 
       if (snap.status === 'loading' || !snap.data) {
@@ -3132,6 +3246,13 @@ html[data-platform='darwin'] .tw-content { padding-top: calc(28px + var(--dsh-fr
                 h('div', { className: 'tw-hero-actions' },
                   h('button', { type: 'button', className: 'tw-btn tw-btn-ghost', title: tr('action.importTitle'), onClick: () => setImportOpen(true) }, h(IconUpload, { size: 15 }), tr('action.import')),
                   h('button', { type: 'button', className: 'tw-btn tw-btn-ghost', title: tr('action.exportTitle'), onClick: () => { void actions.exportData() } }, h(IconDownload, { size: 15 }), tr('action.export')),
+                  deskboxEnabled
+                    ? h('button', {
+                      type: 'button', className: 'tw-btn tw-btn-ghost', title: tr('deskbox.syncTitle'),
+                      disabled: syncing, 'aria-busy': syncing ? 'true' : undefined,
+                      onClick: () => { void actions.syncDeskbox() },
+                    }, h(IconDeskbox, { size: 15, className: syncing ? 'tw-spin' : undefined }), syncing ? tr('deskbox.syncing') : tr('deskbox.sync'))
+                    : null,
                   h('button', {
                     type: 'button', className: 'tw-btn tw-btn-icon', title: tr('action.refreshTitle'), 'aria-label': tr('action.refresh'),
                     disabled: snap.refreshing, onClick: () => { void store.load({}) },

@@ -43,10 +43,15 @@
     "icon.svg",
     "README.md",
     "tests",
+    "scripts",
     "CHANGELOG.md",
     "CONTRIBUTING.md",
     "LICENSE"
   ],
+  "scripts": {
+    "test": "node tests/check-dicts.mjs && node tests/test-store.mjs && node tests/test-deskbox-sync.mjs",
+    "deskbox:sync": "node scripts/deskbox-sync.mjs"
+  },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
