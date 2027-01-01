@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Todo wall",
+    "description": "An always-there todo wall and achievement wall in the left sidebar. Note what you want to do with details; finishing a todo hangs it on the achievement wall automatically. Priorities, due dates, tags, subtasks, search and filters, streaks and milestones, backup export/import, and a todo_wall tool so the DSH assistant can read and update your wall.",
+    "detail": "docs/DETAIL.md"
+  }
+}

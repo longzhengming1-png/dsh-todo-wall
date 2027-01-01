@@ -1,0 +1,53 @@
+# Changelog
+
+本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 的组织方式，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
+
+## [Unreleased]
+
+（暂无）
+
+## [1.0.0] - 2027-01-01
+
+首个公开版本。
+
+### Added
+
+- **待办墙**：添加（标题 + 可展开的详细说明 + 优先级/截止日期/标签）、卡片（徽章、说明折叠、子任务进度与直接勾选、标签）、内联编辑、删除确认、置顶、上移/下移、拖动排序、四种排序、四种筛选、全局搜索。
+- **成就墙**：待办完成后自动进入（记录完成日期、说明、标签、子任务快照，按优先级配金/银/铜牌）；手动添加成就（标题、说明、日期、徽章、标签）；内联编辑、置顶、删除确认；「移回待办」；「由待办完成 / 手动记录」来源标识。
+- **侧边栏入口**：`sidebar.panellist` 全局面板（`order: -1` 排在所有面板之上）+ `sidebar.panellist.trailing` 待办计数徽标（0 隐藏、>99 显示 `99+`、读屏文案）；主面板 `main['todo-wall']`。
+- **顶部概览**：本地化日期、按时段问候、每日一句、四个统计块、导入/导出/刷新、同步状态、搜索。
+- **游戏化与反馈**：里程碑徽章（1/3/5/10/20/50/100/200/500）、连续达成与最长记录、最近 7 天完成柱状图、完成/添加成就彩带、带「撤销」的完成提示、空墙灵感小事、推荐聚焦条。
+- **「帮我挑一件」**：按逾期/今天到期/两天内到期/重要/置顶加权 + 随机扰动的只读推荐；界面与 Agent 工具共用。
+- **数据与备份**：`$DSH_HOME/todo-wall/data.json` 原子写、串行队列、每日备份（保留 14 份）、损坏文件另存与恢复提示、导入（合并/覆盖，覆盖需勾选确认，合并报告跳过数）、导出 JSON。
+- **同步**：6 秒静默轮询 + 窗口聚焦/可见性恢复即时同步；revision 防回退；同 revision 下 stats 变化（跨午夜）也会采用；同步失败显示 `stale` 提示并自动重试。
+- **Agent 集成**：`todo_wall` 工具（`list` / `add` / `update` / `complete` / `remove` / `restore` / `add_achievement` / `update_achievement` / `remove_achievement` / `pick` / `stats`）与 `todo-wall:awareness` 系统提示动态摘要；可分别用 `tools` / `guidance` 关闭。
+- **配置**：`dataFile`、`tools`、`guidance`。
+- **国际化**：中文/英文界面各 251 个键；服务端 19 个错误码双语映射；日期随语言。
+- **无障碍与输入体验**：对话框焦点陷阱/Esc/焦点归还、操作后焦点落点、常驻 live region、`aria-label`/`aria-pressed`/`aria-expanded`/`aria-controls`、进度条与图表读屏摘要、奖牌读屏文本、中文输入法 Enter 守卫、`prefers-reduced-motion`、粗指针放大、错误边界。
+- **工程**：无第三方依赖、无构建；`tests/` 四套校验脚本；GitHub Actions CI；完整工程报告 `docs/ENGINEERING_REPORT.md`。
+
+### Fixed（发布前评审发现并修复）
+
+- 删除确认与导入弹窗因未从 React 解构 `useId` 而打开即崩溃。
+- 跨午夜后日期、逾期/今日到期统计、到期徽章、7 天图与「本月」筛选不刷新。
+- 拖拽向下拖一格无效；跨置顶分组拖动时高亮与结果不一致。
+- 中文输入法按 Enter 选词会提前提交子任务/表单。
+- 浅色主题下金色/蓝色/警示/成功小字对比度不足。
+- 英文界面错误提示混入中文服务端文案。
+- 编辑草稿在筛选/搜索/推荐/置顶后丢失；添加请求在途时新输入被清空。
+- 完成后新成就被成就墙筛选/搜索隐藏；墙计数未反映筛选状态。
+- 快速连点导致的子任务覆盖、重复移回、重复添加灵感、重复排序。
+- 导入跳过数未提示、无效条目静默成功；覆盖导入缺少额外确认。
+- Toast live region 动态挂载；多个操作后焦点丢失；7 天图/里程碑/奖牌读屏信息不足；重复 SVG 渐变 id；无错误边界。
+- 文档与实现不一致处（把手位置、图标配色、「更多」菜单行为、验证表述等）。
+
+### Security
+
+- HTTP 路由来源围栏（同源 `Origin`、拒绝跨站 `Sec-Fetch-Site`、仅接受 `application/json` 的 POST）、请求体上限、输入清洗与长度限制、无 `innerHTML`/`eval`、Agent 写操作需用户同意的提示词约束、数据仅存本机且无外部网络请求。
+
+### Testing
+
+- 真实 HTTP 端到端 33/33；组件离屏渲染 18/18；`todo_wall` 工具 16 步全流程；字典 251 键双向一致；离线存储/工具/损坏恢复/备份测试；重载与 `toggleSubtask` 并发回归。未做真实截图视觉验收（详见工程报告 §14.4）。
+
+[Unreleased]: https://github.com/longzhengming1-png/dsh-todo-wall/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/longzhengming1-png/dsh-todo-wall/releases/tag/v1.0.0

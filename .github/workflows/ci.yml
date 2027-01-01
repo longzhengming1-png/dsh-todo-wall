@@ -1,0 +1,52 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Syntax check (host, client, lib, tests)
+        run: |
+          node --check index.js
+          node --check client.js
+          for f in lib/*.js; do node --check "$f"; done
+          for f in tests/*.mjs; do node --check "$f"; done
+
+      - name: Dictionary consistency (zh/en, 251 keys each)
+        run: node tests/check-dicts.mjs
+
+      - name: Host store, actions, tools and guidance (offline, temp dirs)
+        run: node tests/test-store.mjs
+
+      - name: Install React for component tests (not saved to package.json)
+        run: npm install --no-save --no-package-lock react@19.3.1 react-dom@19.3.1
+
+      - name: Component render, dialogs, midnight rollover
+        env:
+          WALL_REACT_BASE: ${{ github.workspace }}/package.json
+        run: node tests/ui-logic-test.mjs
+
+      - name: Validate manifest and SVG assets
+        run: |
+          node -e "for (const f of ['package.json','locale/zh.json','locale/en.json']) JSON.parse(require('fs').readFileSync(f,'utf8')); console.log('json ok')"
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          for f in ['icon.svg', 'docs/preview.svg']:
+              ET.parse(f)
+              print('xml ok', f)
+          PY

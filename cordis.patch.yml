@@ -1,0 +1,18 @@
+# dsh-todo-wall — bundle patch
+#
+# One Host row. The profile's own cordis.patch.yml may target `id: todo-wall`
+# to override `config` (the whole config object is replaced, not deep-merged)
+# or to disable the row.
+- insert:
+    - id: todo-wall
+      name: 'dsh-todo-wall'
+      config:
+        # Where the wall's data lives. Empty = $DSH_HOME/todo-wall/data.json
+        # (usually ~/.dsh/todo-wall/data.json). A plain JSON file, safe to back up.
+        dataFile: ''
+        # Register the `todo_wall` Agent tool so the assistant can read your wall,
+        # add items for you, pick something to do, or record an achievement.
+        tools: true
+        # Add a short, always-current note (pending count + top items) to the
+        # Agent's system prompt so it knows what is on your wall.
+        guidance: true
