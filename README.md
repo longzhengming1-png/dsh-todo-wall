@@ -1,7 +1,7 @@
 # dsh-todo-wall · 待办墙与成就墙
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![DeepSeek Harness](https://img.shields.io/badge/DeepSeekRuntime-0.4.0--rc.2-4d93f8.svg)](https://github.com/longzhengming1-png/dsh-todo-wall)
+[![DeepSeek Harness](https://img.shields.io/badge/DeepSeek_Harness-0.4.0--rc.2-4d93f8.svg)](https://github.com/longzhengming1-png/dsh-todo-wall)
 [![Node](https://img.shields.io/badge/Node.js-%E2%89%A522-3fb950.svg)](package.json)
 [![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](package.json)
 
