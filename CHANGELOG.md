@@ -7,7 +7,7 @@
 ### Added
 
 - **DeskBox 同步（可选，默认可用）**：把待办墙单向镜像到开源桌面整理工具 DeskBox（1.6.5+）的原生「待办」格子——通过 DeskBox 官方 Agent 命名管道与 `externalSource` / `externalId` 外部键（不直接改 `todo.json`），同步标题、Markdown 说明、三档优先级、截止日期与子任务；DeskBox 里的完成/取消完成回写为待办墙的完成（→成就墙）/ 移回待办，并支持历史「由待办完成」成就回填、删除同步与多格子选择。新增 `lib/deskbox-sync.js`、HTTP `GET /api/todo-wall/deskbox` 与 `POST /api/todo-wall/deskbox/sync`、页面「同步 DeskBox」按钮、`scripts/deskbox-sync.mjs` 命令行工具、`deskbox.{enabled,widgetId,pipeName,autoSyncSeconds}` 配置，以及 `tests/test-deskbox-sync.mjs`（17 项离线/命名管道/路由测试，CI 同步执行）。DeskBox 每次访问仍按其安全设计在弹窗中由用户点「允许」；15 分钟内同连接同操作可复用授权。
-- **宣传视频**：`promo/dsh-todo-wall-promo.mp4`（83 秒，1920×1080 · 30 fps · H.264 High + AAC 192k，约 21.9 MB）——真实插件界面录屏（真实 `client.js` / React 19 / DSH 主题 CSS / `WallStore` 与真实接口，演示数据）+ 中文神经网络语音旁白 + 原创程序合成配乐与音效；封面 `promo/poster.jpg`；章节、素材声明与如实说明见 `promo/README.md`。README 顶部新增「宣传视频」，Release v1.0.0 附件同步上传 MP4 与封面。
+- **宣传视频（第二版，替换 83 秒旧版）**：`promo/dsh-todo-wall-promo.mp4` 重做为 **72.45 秒 · 1920×1080 · 60 fps** 的短片（H.264 High@L4.2 + AAC 192k，约 25 MB；−15.5 LUFS / −1.5 dBTP）：插件作者第一人称文案（共情开场 → 添加待办 → 帮我挑一件并完成 → 成就墙 → 里程碑与 7 天 → DSH 助手 pick/add → 导入/深色/英文 → GitHub CTA）；女声旁白换为更年轻活泼的「晓伊」神经语音（文字稿见 `promo/README.md`）；配乐按需求选用网络热门纯音乐《We Never / 若如初见》（Claude 开智小曲，第三方版权，发布前请确认授权），配少量自制合成音效；录屏以 4482 帧高帧率采集、60 fps 输出，镜头缓动推拉、光标 GPU 合成、主题切换暖白过场，解决旧版卡顿；封面 `promo/poster.jpg` 重拍；README、`promo/README.md`、工程报告与 Release 附件同步更新。
 - 回归测试：`tests/ui-logic-test.mjs` 新增「推荐项在渲染前已消失时不崩溃」用例（组件测试 20/20）。
 
 ### Fixed

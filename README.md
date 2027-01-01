@@ -21,11 +21,11 @@
 
 ## 宣传视频
 
-[![观看宣传视频：待办墙 · 成就墙（83 秒，1080p）](promo/poster.jpg)](promo/dsh-todo-wall-promo.mp4)
+[![观看宣传视频：待办墙 · 成就墙（72 秒，1080p60）](promo/poster.jpg)](promo/dsh-todo-wall-promo.mp4)
 
-> 83 秒中文宣传短片（1920×1080 · 30 fps · H.264 + AAC · 约 21.9 MB）。画面来自插件的**真实界面**：真实 `client.js` + React 19 + 从安装包提取的 DSH 主题 CSS，在 Chromium 中由真实 `WallStore` 与真实接口驱动（演示数据）。从「打开 DSH 不知道干什么」讲到添加待办、帮我挑一件、完成时的彩带与成就墙、里程碑与近 7 天、和 DSH 助手协作（`todo_wall · pick` / `add`），再到导入备份、深色主题与英文界面，最后是仓库地址与二维码。中文旁白为神经网络语音（晓晓），配乐与音效为原创程序合成，不含任何个人数据。
+> 72 秒中文宣传短片（1920×1080 · **60 fps** · H.264 + AAC · 约 25 MB）。**第二版**：插件作者第一人称文案、更年轻有劲的女声旁白、熟悉的纯音乐《We Never / 若如初见》（Claude 开智小曲）、以及高帧率重录的顺滑镜头。画面来自插件的**真实界面**：真实 `client.js` + React 19 + 从安装包提取的 DSH 主题 CSS，在 Chromium 中由真实 `WallStore` 与真实接口驱动（演示数据，不含个人待办）。从「你是不是经常坐在电脑前，打开 DeepSeek，却不知道该干什么」讲起：写个标题就能加待办（说明 / 优先级 / 标签）、帮我挑一件并完成（满屏彩带、自动挂上成就墙）、里程碑与近 7 天、和 DSH 助手配合（`todo_wall · pick` / `add`）、导入备份、深色模式与英文界面，最后是片尾标语、仓库地址与二维码。
 >
-> 也可以直接下载：[`promo/dsh-todo-wall-promo.mp4`](promo/dsh-todo-wall-promo.mp4)（同时是 Release 附件）。章节时间点、素材来源与如实说明见 [promo/README.md](promo/README.md)。视频中的「左侧边栏入口」标注是动效示意，DSH 宿主侧边栏外壳未入镜；制作环境无法试听，声音只做了响度/峰值/解码与波形校验。
+> 也可以直接下载：[`promo/dsh-todo-wall-promo.mp4`](promo/dsh-todo-wall-promo.mp4)（同时是 Release 附件）。章节时间点、全文旁白、素材来源与如实说明见 [promo/README.md](promo/README.md)。视频中的「左侧边栏入口」标注与聊天气泡是动效示意，DSH 宿主侧边栏外壳未入镜；配乐为第三方现成录音（版权归原作者/权利人，发布前请确认授权），旁白与音效为合成，制作环境无法试听，建议发布前自己听一遍。
 
 完整的功能、架构、数据设计、接口、测试与限制见 **[工程报告 docs/ENGINEERING_REPORT.md](docs/ENGINEERING_REPORT.md)**。
 
@@ -247,7 +247,7 @@ GitHub Actions（`.github/workflows/ci.yml`）会在 push / PR 时跑语法、�
 
 - **运行环境**：DeepSeek Harness `0.4.0-rc.2`，Node.js ≥ 22；Windows 上实测，逻辑无平台特定依赖（macOS 顶部安全区与 Toast 位置用宿主变量适配，未做真机视觉验证）。
 - **语言**：中文与英文；其它语言回退英文；日期随语言。
-- **已验证**：安装与多次重载 `application: applied`；三个客户端槽位 `active: true`；`todo_wall` 工具由独立子代理实际走完 16 步全流程并在空墙回归；真实 HTTP 接口 33/33 断言；组件离屏渲染 20/20（中英文、空墙、两个弹窗、跨午夜统计、推荐项消失回归）；中英字典各 273 键一致；`toggleSubtask` 并发与 404 回归；宣传视频成片 ffmpeg 全片解码零错误、−16.0 LUFS / −1.5 dBTP，并抽帧读图复核（限制见 `promo/README.md`）。DeskBox 同步：`tests/test-deskbox-sync.mjs` 17/17（真实 `WallStore` + 仿真 DeskBox + 真实命名管道协议 + 路由）；对真实 DeskBox 1.6.5 完成首次同步，新增 21 项（19 条待办 + 2 项由待办完成的成就），待办墙数据与原有本地示例待办均未被破坏；宿主动态重载后 `GET /api/todo-wall/deskbox` 返回 200。
+- **已验证**：安装与多次重载 `application: applied`；三个客户端槽位 `active: true`；`todo_wall` 工具由独立子代理实际走完 16 步全流程并在空墙回归；真实 HTTP 接口 33/33 断言；组件离屏渲染 20/20（中英文、空墙、两个弹窗、跨午夜统计、推荐项消失回归）；中英字典各 273 键一致；`toggleSubtask` 并发与 404 回归；宣传视频（第二版，72.45 s · 1080p60）ffmpeg 全片解码零错误、−15.5 LUFS / −1.5 dBTP，并抽帧读图复核（限制见 `promo/README.md`）。DeskBox 同步：`tests/test-deskbox-sync.mjs` 17/17（真实 `WallStore` + 仿真 DeskBox + 真实命名管道协议 + 路由）；对真实 DeskBox 1.6.5 完成首次同步，新增 21 项（19 条待办 + 2 项由待办完成的成就），待办墙数据与原有本地示例待办均未被破坏；宿主动态重载后 `GET /api/todo-wall/deskbox` 返回 200。
 - **未验证 / 限制**：README 的三张截图（浅色、深色、空墙）是插件真实前端在 Chromium + DSH 真实主题 token 下用演示数据渲染的，已用脚本核对布局（两墙并排、无横向溢出、无文字截断、浅/深色切换正常）并逐张读图检查，另检查了成就表单与导入弹窗的调试截图；但未截到带 DSH 侧边栏的完整窗口（宣传视频同理，未录到 DSH 整窗）；窄屏、拖拽手感、真实输入法行为与读屏尚未真机验收。未重启 DSH（通过安装与重载生效）。详见工程报告 §14.4 与 §15。DeskBox 的勾选完成回写、取消完成、删除、多格子、审批拒绝等路径由 17 项离线/命名管道/路由测试覆盖；为避免改动真实待办与成就，未对真实 DeskBox 数据执行这些写操作；页面「同步 DeskBox」按钮未做真实点击录屏验收（其 SSR/交互逻辑在组件测试与独立 mock 中通过）。
 
 ## 许可
