@@ -6,7 +6,8 @@
 
 ### Changed
 
-- README、插件详情页（`docs/DETAIL*.md`）与预览图改为**真实界面截图**：`docs/preview.png`（浅色）与 `docs/preview-dark.png`（深色），由插件实际前端 `client.js` 在 Chromium 中配合从安装包提取的 DSH 真实主题 token 与**演示数据**渲染，替换原先手绘的 `preview.svg`。截图不含任何个人待办，也不包含 DSH 侧边栏宿主壳。
+- README、插件详情页（`docs/DETAIL*.md`）与预览图改为**真实界面截图**：`docs/preview.png`（浅色）、`docs/preview-dark.png`（深色）与 `docs/preview-empty.png`（空墙状态），由插件实际前端 `client.js` 在 Chromium 中配合从安装包提取的 DSH 真实主题 token 与**演示数据**渲染，替换原先手绘的 `preview.svg`。截图不含任何个人待办，也不包含 DSH 侧边栏宿主壳。
+- 界面打磨（基于真实截图的读图评审）：成就墙头部新增「记录一项成就」按钮，与待办墙「帮我挑一件」对称（表单从该按钮展开，空墙默认展开；打开期间按钮隐藏）；待办完成圈加品牌蓝描边与淡底更易识别；卡片底部留白收紧、操作按钮略缩小；中文长日期在「日」与「星期」之间加空格；移除成就表单重复的顶部「取消」与导入弹窗重复的「还没有选择文件」文案；README 增加深色与空墙状态截图。
 - 更正产品名称：此前文档误写为 `DeepSeekRuntime`；实际产品名为 **DeepSeek Harness**（简称 DSH，安装目录与可执行文件名为 `DeepSeek Harness`）。README、CONTRIBUTING、工程报告与 GitHub 仓库描述已同步更新。
 
 ## [1.0.0] - 2027-01-01

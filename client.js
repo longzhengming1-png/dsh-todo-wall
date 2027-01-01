@@ -262,7 +262,6 @@ window.__ModuleLoader__.load({
       'import.title': '导入备份',
       'import.body': '选择之前导出的 JSON 备份，或者把内容粘贴到下面。',
       'import.file': '选择文件',
-      'import.noFile': '还没有选择文件',
       'import.pasteLabel': '粘贴 JSON',
       'import.pastePlaceholder': '把备份文件的 JSON 内容粘贴到这里…',
       'import.mode': '导入方式',
@@ -516,7 +515,6 @@ window.__ModuleLoader__.load({
       'import.title': 'Import a backup',
       'import.body': 'Choose a JSON backup exported earlier, or paste its contents below.',
       'import.file': 'Choose file',
-      'import.noFile': 'No file chosen yet',
       'import.pasteLabel': 'Paste JSON',
       'import.pastePlaceholder': 'Paste the JSON contents of a backup file here…',
       'import.mode': 'Import mode',
@@ -573,7 +571,9 @@ window.__ModuleLoader__.load({
       const d = parseDate(dateStrValue)
       if (!d) return String(dateStrValue || '')
       try {
-        return new Intl.DateTimeFormat(intlLocale(lang), { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }).format(d)
+        const text = new Intl.DateTimeFormat(intlLocale(lang), { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }).format(d)
+        // zh-CN glues the weekday to the date ("2027年1月1日星期五"); a space reads better.
+        return String(lang).toLowerCase().startsWith('zh') ? text.replace(/(日)(星期[一二三四五六日天])/, '$1 $2') : text
       } catch { return String(dateStrValue) }
     }
     const fmtShortDate = (dateStrValue, lang) => {
@@ -946,7 +946,7 @@ html[data-platform='darwin'] .tw-content { padding-top: calc(28px + var(--dsh-fr
 .tw-hero-text { min-width: 0; flex: 1 1 320px; }
 .tw-eyebrow { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--dsw-alias-label-tertiary); letter-spacing: .02em; }
 .tw-eyebrow svg { color: var(--tw-gold); }
-.tw-title { margin: 6px 0 6px; font-size: 24px; line-height: 1.3; font-weight: 600; letter-spacing: -.01em; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tw-title { margin: 6px 0 6px; font-size: 26px; line-height: 1.28; font-weight: 600; letter-spacing: -.01em; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .tw-title-spark { color: var(--tw-gold); display: inline-flex; }
 .tw-subtitle { margin: 0; font-size: 13.5px; color: var(--dsw-alias-label-secondary); line-height: 1.6; }
 .tw-hero-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding-top: 2px; }
@@ -980,7 +980,7 @@ html[data-platform='darwin'] .tw-content { padding-top: calc(28px + var(--dsh-fr
 .tw-stat-body { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .tw-stat-label { font-size: 12px; color: var(--dsw-alias-label-secondary); line-height: 1.4; }
 .tw-stat-value { font-size: 22px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; font-variant-numeric: tabular-nums; color: var(--dsw-alias-label-primary); }
-.tw-stat-unit { font-size: 12px; font-weight: 400; color: var(--dsw-alias-label-tertiary); margin-left: 3px; letter-spacing: 0; }
+.tw-stat-unit { font-size: 12px; font-weight: 400; color: var(--dsw-alias-label-tertiary); margin-left: 4px; letter-spacing: 0; }
 .tw-stat-hint { font-size: 11.5px; color: var(--dsw-alias-label-tertiary); line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ---------- Toolbar ---------- */
@@ -1096,7 +1096,7 @@ html[data-platform='darwin'] .tw-content { padding-top: calc(28px + var(--dsh-fr
 .tw-spin { animation: tw-spin .85s linear infinite; }
 
 .tw-icon-btn {
-  display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0;
   border: none; border-radius: 8px; background: transparent; color: var(--dsw-alias-label-tertiary); cursor: pointer;
   transition: background .15s ease, color .15s ease, opacity .15s ease;
 }
@@ -1170,7 +1170,7 @@ html[data-platform='darwin'] .tw-content { padding-top: calc(28px + var(--dsh-fr
 .tw-cards { list-style: none; margin: 13px 0 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
 
 .tw-card {
-  position: relative; padding: 12px 12px 9px 13px;
+  position: relative; padding: 12px 12px 7px 13px;
   background: var(--dsw-alias-bg-layer-1);
   border: 1px solid color-mix(in srgb, var(--dsw-alias-border-l2) 72%, transparent);
   border-radius: var(--dsw-radius-lg);
@@ -1182,15 +1182,17 @@ html[data-platform='darwin'] .tw-content { padding-top: calc(28px + var(--dsh-fr
 .tw-card.tw-focused { border-color: var(--tw-accent); box-shadow: 0 0 0 3px var(--tw-accent-soft), var(--dsw-shadow-lv1); }
 .tw-card.tw-dragging { opacity: .42; }
 .tw-card.tw-drag-over { border-color: var(--tw-accent); box-shadow: 0 0 0 2px var(--tw-accent-soft), var(--dsw-shadow-lv1); }
-.tw-ach-card { padding: 13px 12px 9px 13px; }
+.tw-ach-card { padding: 13px 12px 7px 13px; }
 
 .tw-todo-row, .tw-ach-row { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
 .tw-todo-content, .tw-ach-content { flex: 1; min-width: 0; }
 
-.tw-check { flex: none; width: 24px; height: 24px; margin: 0; padding: 0; border: none; background: transparent; border-radius: 50%; display: grid; place-items: center; cursor: pointer; }
+.tw-check { flex: none; width: 25px; height: 25px; margin: 0; padding: 0; border: none; background: transparent; border-radius: 50%; display: grid; place-items: center; cursor: pointer; }
 .tw-check-ring {
-  width: 20px; height: 20px; border-radius: 50%; border: 1.7px solid var(--dsw-alias-border-l3);
-  display: grid; place-items: center; color: transparent; background: transparent;
+  width: 21px; height: 21px; border-radius: 50%;
+  border: 1.8px solid color-mix(in srgb, var(--tw-accent) 38%, var(--dsw-alias-border-l3));
+  background: color-mix(in srgb, var(--tw-accent) 4%, transparent);
+  display: grid; place-items: center; color: transparent;
   transition: border-color .15s ease, color .15s ease, background .15s ease, transform .1s ease;
 }
 .tw-check-ring svg { width: 12px; height: 12px; }
@@ -1240,9 +1242,9 @@ html[data-platform='darwin'] .tw-content { padding-top: calc(28px + var(--dsh-fr
 .tw-subtask-text.is-done { color: var(--dsw-alias-label-tertiary); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--dsw-alias-label-tertiary) 65%, transparent); }
 .tw-subtasks-summary { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; font-size: 11.5px; color: var(--dsw-alias-label-tertiary); }
 
-.tw-card-foot { display: flex; align-items: center; gap: 8px; margin-top: 7px; min-height: 26px; }
+.tw-card-foot { display: flex; align-items: center; gap: 8px; margin-top: 4px; min-height: 24px; }
 .tw-card-actions { display: flex; align-items: center; gap: 1px; margin-left: auto; }
-.tw-drag-handle { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 26px; border-radius: 6px; color: var(--dsw-alias-label-tertiary); cursor: grab; }
+.tw-drag-handle { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 24px; border-radius: 6px; color: var(--dsw-alias-label-tertiary); cursor: grab; }
 .tw-drag-handle:hover { background: var(--dsw-alias-interactive-bg-hover); }
 .tw-drag-handle:active { cursor: grabbing; }
 .tw-drag-handle.is-off { opacity: .25; cursor: default; pointer-events: none; }
@@ -1399,7 +1401,6 @@ html[data-platform='darwin'] .tw-content { padding-top: calc(28px + var(--dsh-fr
 .tw-form-title { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--dsw-alias-label-primary); }
 .tw-form-title svg { color: var(--tw-accent-text); }
 .tw-form-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 2px; }
-.tw-ach-open { display: flex; margin-bottom: 12px; }
 .tw-meter-next { margin: 6px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--dsw-alias-label-secondary); }
 .tw-ach-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 3px; font-size: 11.5px; color: var(--dsw-alias-label-tertiary); }
 .tw-ach-date { display: inline-flex; align-items: center; gap: 4px; }
@@ -1433,7 +1434,7 @@ html[data-platform='darwin'] .tw-content { padding-top: calc(28px + var(--dsh-fr
 }
 @container (max-width: 720px) {
   .tw-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tw-title { font-size: 21px; }
+  .tw-title { font-size: 22px; }
 }
 @container (max-width: 430px) {
   .tw-card-actions { flex-wrap: wrap; }
@@ -1685,7 +1686,7 @@ html[data-platform='darwin'] .tw-content { padding-top: calc(28px + var(--dsh-fr
             type: 'file', className: 'tw-file-input', accept: '.json,application/json',
             'aria-label': tr('import.file'), onChange: onFile,
           }),
-          h('span', { className: 'tw-file-name' }, fileName ? fileName : tr('import.noFile')),
+          fileName ? h('span', { className: 'tw-file-name' }, fileName) : null,
         ),
         h('label', { className: 'tw-field' },
           h('span', { className: 'tw-field-label' }, tr('import.pasteLabel')),
@@ -1902,9 +1903,8 @@ html[data-platform='darwin'] .tw-content { padding-top: calc(28px + var(--dsh-fr
       )
     }
 
-    function AchAddForm({ defaultOpen = false }) {
+    function AchAddForm({ open, onOpenChange }) {
       const { tr, actions } = useWallCtx()
-      const [open, setOpen] = useState(defaultOpen)
       const [title, setTitle] = useState('')
       const [notes, setNotes] = useState('')
       const [date, setDate] = useState(todayStr())
@@ -1914,15 +1914,18 @@ html[data-platform='darwin'] .tw-content { padding-top: calc(28px + var(--dsh-fr
       const [busy, setBusy] = useState(false)
       const titleRef = useRef(null)
 
-      const openForm = () => {
+      // Opening the form (from the achievement-wall header) resets the date and focuses the title.
+      useEffect(() => {
+        if (!open) return undefined
         setDate(todayStr())
-        setOpen(true)
         setError('')
-        setTimeout(() => { if (titleRef.current) titleRef.current.focus() }, 40)
-      }
+        const timer = setTimeout(() => { if (titleRef.current) titleRef.current.focus() }, 40)
+        return () => clearTimeout(timer)
+      }, [open])
+
       const closeForm = () => {
         if (busy) return
-        setOpen(false)
+        onOpenChange(false)
         setError('')
         setTitle('')
         setNotes('')
@@ -1949,7 +1952,7 @@ html[data-platform='darwin'] .tw-content { padding-top: calc(28px + var(--dsh-fr
           setMedal((cur) => (cur === submitted.medal ? 'gold' : cur))
           setDate((cur) => (cur === submitted.date ? todayStr() : cur))
           if (unchangedTitle) {
-            setOpen(false)
+            onOpenChange(false)
             setTimeout(() => focusElementById('tw-ach-wall-title'), 40)
           } else if (titleRef.current) {
             titleRef.current.focus()
@@ -1959,15 +1962,11 @@ html[data-platform='darwin'] .tw-content { padding-top: calc(28px + var(--dsh-fr
         }
       }
 
-      if (!open) {
-        return h('div', { className: 'tw-ach-open' },
-          h('button', { type: 'button', className: 'tw-btn tw-btn-soft tw-btn-sm', onClick: openForm }, h(IconPlus, { size: 14 }), tr('ach.add.open')))
-      }
+      if (!open) return null
 
-      return h('form', { className: 'tw-form-card', onSubmit: submit, noValidate: true },
+      return h('form', { id: 'tw-ach-add-form', className: 'tw-form-card', onSubmit: submit, noValidate: true },
         h('div', { className: 'tw-form-head' },
           h('span', { className: 'tw-form-title' }, h(IconTrophy, { size: 15 }), tr('ach.add.open')),
-          h('button', { type: 'button', className: 'tw-linkbtn', onClick: closeForm, disabled: busy }, tr('ach.add.cancel')),
         ),
         h('label', { className: 'tw-field' },
           h('span', { className: 'tw-field-label' }, tr('edit.titleLabel')),
@@ -2621,6 +2620,7 @@ html[data-platform='darwin'] .tw-content { padding-top: calc(28px + var(--dsh-fr
     function AchievementWall({ achievements, stats, search, today, filter, setFilter }) {
       const { tr, lang } = useWallCtx()
       const monthPrefix = today.slice(0, 7)
+      const [addingAchievement, setAddingAchievement] = useState(achievements.length === 0)
 
       useEffect(() => {
         for (const key of [...editDraftRegistry.keys()]) {
@@ -2681,6 +2681,12 @@ html[data-platform='darwin'] .tw-content { padding-top: calc(28px + var(--dsh-fr
               h('p', { className: 'tw-wall-sub' }, tr('wall.ach.subtitle')),
             ),
           ),
+          addingAchievement
+            ? null
+            : h('button', {
+              type: 'button', className: 'tw-btn tw-btn-soft tw-btn-sm', 'aria-controls': 'tw-ach-add-form',
+              onClick: () => setAddingAchievement(true),
+            }, h(IconPlus, { size: 14 }), tr('ach.add.open')),
         ),
         h('div', { className: 'tw-controls' },
           h('div', { className: 'tw-chips', role: 'group', 'aria-label': tr('wall.ach.filterAria') },
@@ -2724,7 +2730,7 @@ html[data-platform='darwin'] .tw-content { padding-top: calc(28px + var(--dsh-fr
             ),
           ),
         ),
-        h(AchAddForm, { defaultOpen: achievements.length === 0 }),
+        h(AchAddForm, { open: addingAchievement, onOpenChange: setAddingAchievement }),
         achievements.length === 0
           ? h('div', { className: 'tw-empty' },
             h(EmptyAchArt, null),

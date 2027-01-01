@@ -48,7 +48,7 @@ jobs:
           import xml.etree.ElementTree as ET
           ET.parse('icon.svg')
           print('xml ok icon.svg')
-          for f in ['docs/preview.png', 'docs/preview-dark.png']:
+          for f in ['docs/preview.png', 'docs/preview-dark.png', 'docs/preview-empty.png']:
               with open(f, 'rb') as fh:
                   assert fh.read(8) == b'\x89PNG\r\n\x1a\n', f
               print('png ok', f)
